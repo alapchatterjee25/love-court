@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Court ⚖️</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #141425, #0c0c16);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 15px;
+}
+
+.container {
+    width: 100%;
+    max-width: 700px;
+    text-align: center;
+    background: rgba(36, 36, 58, 0.4);
+    padding: 30px 20px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    border: 1px solid rgba(124, 140, 255, 0.1);
+}
+
+h1 {
+    font-size: 28px;
+    margin-bottom: 5px;
+    color: #7c8cff;
+}
+
+.subtitle {
+    opacity: .8;
+    margin-bottom: 5px; /* Adjusted to make room for restore message */
+    font-size: 14px;
+}
+
+#restoreMsg {
+    display: none;
+    font-size: 12px;
+    opacity: 0.8;
+    color: #ff9ed2;
+    margin-bottom: 20px;
+}
+
+textarea {
+    width: 100%;
+    height: 140px;
+    background: #24243a;
+    border: 1px solid rgba(124, 140, 255, 0.2);
+    border-radius: 12px;
+    padding: 14px;
+    color: white;
+    resize: none;
+    font-size: 15px;
+    outline: none;
+    box-sizing: border-box;
+    margin-bottom: 5px;
+    transition: all 0.3s ease;
+}
+
+textarea:focus {
+    box-shadow: 0 0 12px rgba(124, 140, 255, 0.3);
+    border-color: #7c8cff;
+}
+
+#listening {
+    font-size: 12px;
+    color: #ff9ed2;
+    opacity: 0.8;
+    display: none;
+    text-align: right;
+    margin-bottom: 15px;
+    padding-right: 5px;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 0.5; }
+    50% { opacity: 1; }
+    100% { opacity: 0.5; }
+}
+
+/* NEW: Promise Box styled for dark mode */
+.promise-box {
+    margin: 25px 0;
+    padding: 20px;
+    background: rgba(36, 36, 58, 0.6);
+    border: 1px solid rgba(124, 140, 255, 0.2);
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    text-align: left;
+}
+
+.promise-box h2 {
+    font-size: 18px;
+    color: #7c8cff;
+    margin-top: 0;
+    margin-bottom: 15px;
+}
+
+.promise-box label {
+    font-size: 15px;
+    display: block;
+    margin: 10px 0;
+    cursor: pointer;
+    opacity: 0.9;
+}
+
+.soft-note {
+    text-align: center;
+    font-style: italic;
+    color: #a0a8ff;
+    margin: 20px 0;
+    font-size: 15px;
+}
+
+button {
+    padding: 14px;
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    background: #7c8cff;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.3s;
+}
+
+button:hover { background: #6a78eb; transform: translateY(-2px); }
+button:active { transform: translateY(0); }
+
+.action-buttons {
+    display: none;
+    margin-top: 15px;
+    gap: 10px;
+    flex-direction: column;
+}
+
+.btn-secondary {
+    background: transparent;
+    border: 1px solid #7c8cff;
+    color: #7c8cff;
+}
+
+.btn-secondary:hover { background: rgba(124, 140, 255, 0.1); }
+
+.result {
+    margin-top: 25px;
+    font-size: 18px;
+    min-height: 60px;
+    line-height: 1.6;
+    color: #e0e4ff;
+    white-space: pre-line;
+}
+
+/* NEW: Final Animated Judgement Box */
+.judgement {
+    display: none; /* Handled by JS */
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.8s ease;
+    margin-top: 25px;
+    padding: 20px;
+    background: rgba(255, 77, 136, 0.15);
+    border: 1px solid rgba(255, 77, 136, 0.3);
+    border-radius: 15px;
+    font-size: 17px;
+    color: #ffe6f0;
+}
+
+.judgement.show {
+    display: block;
+    opacity: 1;
+    transform: scale(1);
+}
+
+.loader {
+    display: none;
+    margin-top: 20px;
+    font-size: 18px;
+    color: #7c8cff;
+}
+
+.dots span { animation: blink 1.4s infinite; }
+.dots span:nth-child(2) { animation-delay: .2s; }
+.dots span:nth-child(3) { animation-delay: .4s; }
+
+@keyframes blink {
+    0%, 80%, 100% { opacity: 0; }
+    40% { opacity: 1; }
+}
+
+.confetti {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    top: -10px;
+    animation: fall linear forwards;
+    z-index: 100;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+.guidance-text {
+    font-size: 14px;
+    opacity: 0.7;
+    margin-top: 20px;
+    display: none;
+    color: #a0a8ff;
+}
+
+@keyframes floatUp {
+    to {
+        transform: translateY(-100vh);
+        opacity: 0;
+    }
+}
+
+.final-message {
+    display: none;
+    margin-top: 30px;
+    font-size: 16px;
+    color: #ff9ed2; 
+    font-style: italic;
+    animation: fadeIn 2s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>💖 Love Court</h1>
+    <p class="subtitle">A safe place where both hearts speak honestly</p>
+    <p id="restoreMsg">💾 Your previous words were safely restored.</p>
+
+    <textarea id="you" readonly>
+First of all please focus fully on your exams❤️
+You don’t need to reply to this now... Open and read this only when you feel relaxed and free!!
+
+I want to say something honestly....
+
+Sometimes I feel like you don’t really listen to me anymore!!
+Maximum of the times my words seem to ruin your mood even when I don’t mean to!!
+I notice you reply nicely to others but sometimes leave me only on react or even on blue tick... and that hurts!!
+
+I also feel like you are not comfortable sharing many things with me now... and it makes me overthink that maybe I am losing you or maybe you don’t love me the same way anymore.
+
+I am not blaming you at all... I just miss feeling close to you and understanding each other like ager moton!!
+I want us to fix things together shanti te not fight!!
+
+Your exams and your peace matter to me more than anything right now 🤍
+    </textarea>
+
+    <textarea id="her" placeholder="Whenever you feel free... you can write your feelings here honestly. I will listen without judging."></textarea>
+    <div id="listening">💭 Love Court is listening...</div>
+
+    <div id="promiseBox" class="promise-box">
+        <h2>🤝 My Promise to You</h2>
+        <label><input type="checkbox"> I will listen calmly</label>
+        <label><input type="checkbox"> I will not argue instantly</label>
+        <label><input type="checkbox"> I will try to understand your feelings</label>
+        <label><input type="checkbox"> We will solve problems together</label>
+    </div>
+
+    <p class="soft-note">I am not here to prove I am right. I just don't want to lose us.</p>
+    
+    <p style="font-size:13px; opacity:0.6; margin-bottom:15px;">
+        ⚖️ Love Court Rule: No winning, no losing — only understanding.
+    </p>
+
+    <button id="mainBtn" onclick="resolve()">Ask Love Court</button>
+
+    <div class="loader" id="loader">
+        🤖 AI Judge is thinking
+        <span class="dots"><span>.</span><span>.</span><span>.</span></span>
+    </div>
+
+    <div id="result" class="result"></div>
+
+    <div id="finalJudgement" class="judgement">
+        🤗 Court Decision: <br> 
+        Love is not about winning arguments, but understanding each other.<br>
+        Let's fix us together ❤️
+    </div>
+
+    <div id="guidance" class="guidance-text">
+        📸 If you want to show this to me then you can take a screenshot of this page... or copy your words below to share whenever you feel ready!!    
+    </div>
+
+    <div id="actionBtns" class="action-buttons">
+        <button id="copyBtn" class="btn-secondary" onclick="copyToClipboard()">📋 Copy my feelings to send</button>
+        <button class="btn-secondary" onclick="sendHug()">🫂 Send Virtual Hug</button>
+    </div>
+
+    <p id="closingMsg" style="display:none; margin-top:15px; opacity:0.8; font-size:14px; color:#e0e4ff;">
+        No chap, no joldi... What matters is us understanding each other slowly 🤍
+    </p>
+
+    <div id="finalMessage" class="final-message">
+        Always remember... no matter what happens or how we feel right now, I love you sooo much Bubbu ❤️<br>And all the best for your exams! ✨
+    </div>
+</div>
+
+<script>
+// --- AUTO SAVE & RESTORE LOGIC ---
+const herTextarea = document.getElementById("her");
+const listening = document.getElementById("listening");
+
+herTextarea.addEventListener("input", function() {
+    // Show listening text if she types more than 5 characters
+    listening.style.display = herTextarea.value.length > 5 ? "block" : "none";
+    // Save to LocalStorage
+    localStorage.setItem("loveCourtResponse", herTextarea.value);
+});
+
+window.addEventListener("load", function() {
+    const savedText = localStorage.getItem("loveCourtResponse");
+    if (savedText) {
+        herTextarea.value = savedText;
+        document.getElementById("restoreMsg").style.display = "block";
+    }
+});
+// ---------------------------------
+
+// --- NEW: EMOTION ANALYSIS ---
+function analyzeEmotion(text) {
+    text = text.toLowerCase();
+    const emotionalWords = [
+        "hurt", "sad", "cry", "miss", "confused", "stress",
+        "tired", "angry", "upset", "alone", "scared",
+        "love", "care", "important", "overthink"
+    ];
+    let score = 0;
+    emotionalWords.forEach(word => {
+        if (text.includes(word)) {
+            score++;
+        }
+    });
+    return score;
+}
+// -----------------------------
+
+function typeText(element, text, speed=35, callback){
+    element.innerHTML="";
+    let i=0;
+    function typing(){
+        if(i<text.length){
+            element.innerHTML+=text.charAt(i);
+            i++;
+            setTimeout(typing,speed);
+        } else if (callback) {
+            callback(); 
+        }
+    }
+    typing();
+}
+
+function launchConfetti(){
+    for(let i=0;i<60;i++){
+        const conf=document.createElement("div");
+        conf.className="confetti";
+        conf.style.left=Math.random()*100+"vw";
+        conf.style.animationDuration=(2+Math.random()*2)+"s";
+        conf.style.background=`hsl(${Math.random()*360},80%,60%)`;
+        document.body.appendChild(conf);
+        setTimeout(()=>conf.remove(),4000);
+    }
+}
+
+function sendHug(){
+    for(let i=0;i<25;i++){
+        const heart=document.createElement("div");
+        heart.innerHTML="💖";
+        heart.style.position="fixed";
+        heart.style.left=Math.random()*100+"vw";
+        heart.style.bottom="0px";
+        heart.style.fontSize=(20+Math.random()*20)+"px";
+        heart.style.animation="floatUp 3s linear forwards";
+        heart.style.zIndex="1000"; 
+        heart.style.pointerEvents="none"; 
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(),3000);
+    }
+}
+
+function resolve(){
+    let you = document.getElementById("you").value.trim();
+    let her = document.getElementById("her").value.trim();
+    let result = document.getElementById("result");
+    let loader = document.getElementById("loader");
+    let mainBtn = document.getElementById("mainBtn");
+    let actionBtns = document.getElementById("actionBtns");
+    let guidance = document.getElementById("guidance");
+    let closingMsg = document.getElementById("closingMsg");
+    let finalMessage = document.getElementById("finalMessage");
+    let promiseBox = document.getElementById("promiseBox");
+
+    if(you === "" || her === ""){
+        result.innerText = "⚖️ Both hearts must speak before judgment.";
+        return;
+    }
+
+    // Hide UI elements to focus on the verdict
+    mainBtn.style.display = "none";
+    promiseBox.style.display = "none";
+    document.querySelector('.soft-note').style.display = "none";
+    listening.style.display = "none";
+    document.getElementById("restoreMsg").style.display = "none";
+    
+    result.innerHTML = "";
+    loader.style.display = "block";
+
+    // --- NEW: DYNAMIC VERDICT LOGIC ---
+    let emotionScore = analyzeEmotion(her);
+    let verdict = "";
+
+    if (her.length < 40) {
+        verdict = "💬 Love Court Observation:\nIt feels like there are more feelings inside your heart. Take your time — sharing slowly is completely okay 🤍";
+    } else if (emotionScore >= 2) {
+        verdict = "🫂 Emotional Verdict:\nYour words carry feelings, not anger. Sometimes distance comes from stress, not lack of love. Both hearts need softness right now.";
+    } else if (her.length > 150) {
+        verdict = "❤️ Mature Verdict:\nThank you for expressing yourself honestly. Understanding begins when both people speak openly like this. This is a strong step forward.";
+    } else {
+        verdict = "✨ Love Court Decision:\nMisunderstandings happen when emotions stay unspoken. Calm conversation after exams will bring clarity and closeness.";
+    }
+    // ----------------------------------
+
+    setTimeout(()=>{
+        loader.style.display = "none";
+        launchConfetti();
+        
+        // Clear the auto-saved data now that she has submitted it
+        localStorage.removeItem("loveCourtResponse");
+        
+        typeText(result, verdict, 35, () => {
+            // NEW: Add appreciation text right after typing finishes
+            const appreciation = document.createElement("p");
+            appreciation.innerText = "🤍 Thank you for sharing honestly. That itself is a brave step.";
+            appreciation.style.opacity = "0.8";
+            appreciation.style.marginTop = "15px";
+            result.appendChild(appreciation);
+
+            guidance.style.display = "block";
+            actionBtns.style.display = "flex";
+            closingMsg.style.display = "block"; 
+            
+            // Show the final animated judgement box
+            setTimeout(() => {
+                let finalJudgementBox = document.getElementById("finalJudgement");
+                finalJudgementBox.style.display = "block";
+                setTimeout(() => finalJudgementBox.classList.add("show"), 50);
+            }, 1000);
+
+            // Show final love message
+            setTimeout(() => {
+                finalMessage.style.display = "block";
+            }, 2500);
+        });
+    }, 2000);
+}
+
+function copyToClipboard() {
+    let herText = document.getElementById("her").value.trim();
+    
+    navigator.clipboard.writeText(herText).then(() => {
+        let copyBtn = document.getElementById("copyBtn");
+        copyBtn.innerText = "✅ Copied to clipboard!";
+        copyBtn.style.background = "rgba(124, 140, 255, 0.2)";
+        
+        setTimeout(() => { 
+            copyBtn.innerText = "📋 Copy my feelings to send"; 
+            copyBtn.style.background = "transparent";
+        }, 3000);
+    }).catch(err => {
+        alert("Oops! Your phone blocked the copy. You can still take a screenshot!");
+    });
+}
+</script>
+
+</body>
+</html>
